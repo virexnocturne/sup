@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Just Open It</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: radial-gradient(circle at top, #1b1b1b, #000);
+      color: #f5f5f5;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .box {
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .box h1 {
+      font-size: 2rem;
+      letter-spacing: 0.08em;
+      opacity: 0.85;
+    }
+
+    .box p {
+      opacity: 0.6;
+      margin-top: 0.5rem;
+    }
+
+    .message {
+      position: absolute;
+      text-align: center;
+      max-width: 600px;
+      padding: 2rem;
+      opacity: 0;
+      transform: scale(0.9);
+      transition: all 0.6s ease;
+    }
+
+    .message.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .message h2 {
+      font-size: 2.2rem;
+      margin-bottom: 1rem;
+    }
+
+    .message span {
+      display: block;
+      margin-top: 1.2rem;
+      font-size: 1rem;
+      opacity: 0.7;
+    }
+
+    canvas {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="box" id="box">
+    <h1>click.</h1>
+    <p>(trust the curiosity)</p>
+  </div>
+
+  <div class="message" id="message">
+    <h2>You made it here.</h2>
+    <p>
+      That means you’re still curious, still moving,
+      still choosing to open doors instead of walking past them.
+    </p>
+    <span>And honestly? That matters more than you think.</span>
+  </div>
+
+  <canvas id="confetti"></canvas>
+
+  <script>
+    const box = document.getElementById("box");
+    const message = document.getElementById("message");
+    const canvas = document.getElementById("confetti");
+    const ctx = canvas.getContext("2d");
+
+    let particles = [];
+    let running = false;
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    function spawnConfetti() {
+      for (let i = 0; i < 180; i++) {
+        particles.push({
+          x: canvas.width / 2,
+          y: canvas.height / 2,
+          vx: (Math.random() - 0.5) * 10,
+          vy: (Math.random() - 0.8) * 10,
+          life: Math.random() * 80 + 40,
+          size: Math.random() * 4 + 2
+        });
+      }
+    }
+
+    function draw() {
+      if (!running) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      particles.forEach(p => {
+        ctx.fillStyle = `hsl(${Math.random() * 360}, 80%, 60%)`;
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.15;
+        p.life--;
+      });
+
+      particles = particles.filter(p => p.life > 0);
+
+      requestAnimationFrame(draw);
+    }
+
+    box.addEventListener("click", () => {
+      box.style.display = "none";
+      message.classList.add("show");
+      spawnConfetti();
+      running = true;
+      draw();
+    });
+  </script>
+
+</body>
+</html>
